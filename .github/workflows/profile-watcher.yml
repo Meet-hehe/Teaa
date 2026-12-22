@@ -1,0 +1,41 @@
+name: Teaa~ Profile Watcher 24h Cloud Cron
+
+on:
+  schedule:
+    # Scheduled daily at 04:17 UTC (off-peak minute to avoid GitHub top-of-hour queue delays)
+    - cron: '17 4 * * *'
+  workflow_dispatch:
+
+jobs:
+  profile-watcher-audit:
+    name: Profile Watcher 24h Scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12.29.0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: 'pnpm'
+
+      - name: Install Workspace Dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build Workspace Packages
+        run: pnpm build
+
+      - name: Execute 24h Profile Watcher Audit Scan
+        run: node scripts/run-profile-watcher-cloud.mjs
+        env:
+          DISCORD_TOKEN: ${{ secrets.DISCORD_TOKEN }}
+          DISCORD_OWNER_IDS: ${{ secrets.DISCORD_OWNER_IDS }}
+          DATABASE_URL_WATCHER: ${{ secrets.DATABASE_URL_WATCHER }}

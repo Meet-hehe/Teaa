@@ -1,0 +1,10 @@
+{
+  "files": [],
+  "references": [
+    { "path": "packages/shared" },
+    { "path": "packages/providers" },
+    { "path": "packages/music-core" },
+    { "path": "apps/api" },
+    { "path": "apps/bot" }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "name": "sonora-monorepo",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Teaa~ — Where Your Community Comes Alive. Private Discord music ecosystem.",
+  "packageManager": "pnpm@12.29.0",
+  "engines": {
+    "node": ">=24.0.0",
+    "pnpm": ">=10.0.0"
+  },
+  "scripts": {
+    "dev": "pnpm --parallel --filter @sonora/api --filter @sonora/dashboard dev",
+    "dev:api": "pnpm --filter @sonora/api dev",
+    "dev:dashboard": "pnpm --filter @sonora/dashboard dev",
+    "dev:bot": "pnpm --filter @sonora/bot dev",
+    "build": "pnpm build:packages && pnpm --filter @sonora/api --filter @sonora/bot --filter @sonora/dashboard build",
+    "build:packages": "pnpm --filter @sonora/shared build && pnpm --filter @sonora/providers build && pnpm --filter @sonora/music-core build",
+    "typecheck": "pnpm build:packages && pnpm -r typecheck",
+    "test": "vitest run --no-file-parallelism --testTimeout=20000",
+    "test:watch": "vitest",
+    "start": "pnpm --filter @sonora/api start"
+  },
+  "devDependencies": {
+    "@resvg/resvg-js": "^2.6.2",
+    "@types/node": "^24.10.0",
+    "tsx": "^4.23.16",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

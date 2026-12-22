@@ -1,0 +1,52 @@
+# Lavalink v4 Configuration Template for SONORA
+# Copy to infrastructure/lavalink/application.yml and replace LAVALINK_PASSWORD before running Lavalink.
+
+server:
+  port: 2333
+  address: 127.0.0.1
+
+lavalink:
+  server:
+    password: "CHANGE_ME"
+    sources:
+      # Built-in deprecated Lavaplayer YouTube source must be false when youtube-plugin is active
+      youtube: false
+      bandcamp: false
+      soundcloud: false
+      twitch: false
+      vimeo: false
+      http: false
+      local: false
+    bufferDurationMs: 1200
+    frameBufferDurationMs: 5000
+    opusEncodingQuality: 10
+    resamplingQuality: HIGH
+    useSeekGhosting: true
+    youtubeSearchEnabled: true
+  plugins:
+    - dependency: "dev.lavalink.youtube:youtube-plugin:7e11ffa8e378047f92cf6f61306be769d3bddb80"
+      snapshot: true
+
+plugins:
+  youtube:
+    enabled: true
+    allowSearch: true
+    allowDirectVideoIds: true
+    allowDirectPlaylistIds: true
+    clients:
+      - MUSIC
+      - IOS
+      - ANDROID_VR
+      - ANDROID_MUSIC
+      - WEB
+      - WEBEMBEDDED
+      - TVHTML5_SIMPLY
+    # Optional if your IP encounters YouTube bot verification (use a dedicated burner account, never your main account):
+    # oauth:
+    #   enabled: true
+    #   refreshToken: ""
+
+logging:
+  level:
+    root: INFO
+    lavalink: INFO
