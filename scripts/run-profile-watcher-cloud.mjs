@@ -43,16 +43,35 @@ async function main() {
     // Import compiled ProfileWatcherCloudWorker from bot dist
     const { ProfileWatcherCloudWorker } = await import('../apps/bot/dist/expansion/profile-watcher-cloud.js');
 
-    // In-memory / DB repo adapter
-    const dummyRepo = {
-      listTargets: () => [],
-      getLatestSnapshot: () => null,
-      recordSnapshot: (input) => ({ id: 1, ...input, capturedAt: new Date().toISOString() })
-    };
+    // Initialize PostgreSQL repository if DATABASE_URL_WATCHER is set, or fallback to dummy repo
+    let repo = null;
 
-    const worker = new ProfileWatcherCloudWorker(readyClient, dummyRepo, config);
+    if (process.env.DATABASE_URL_WATCHER) {
+      console.log('[Profile Watcher Cloud] Connecting to PostgreSQL database (DATABASE_URL_WATCHER)...');
+      const { ProfileWatcherPostgresRepo } = await import('../apps/bot/dist/expansion/profile-watcher-postgres.js');
+      const pgRepo = new ProfileWatcherPostgresRepo({
+        connectionString: process.env.DATABASE_URL_WATCHER
+      });
+      await pgRepo.initializeSchema().catch((err) => {
+        console.warn(`[Profile Watcher Cloud] Schema initialization notice: ${err.message}`);
+      });
+      repo = pgRepo;
+    } else {
+      console.log('[Profile Watcher Cloud] DATABASE_URL_WATCHER is un-configured. Using fallback target resolver.');
+      repo = {
+        listTargets: () => [],
+        getLatestSnapshot: () => null,
+        recordSnapshot: (input) => ({ id: 1, ...input, capturedAt: new Date().toISOString() })
+      };
+    }
+
+    const worker = new ProfileWatcherCloudWorker(readyClient, repo, config);
     const result = await worker.runCloudCronScan(`cloud-job-${Date.now()}`);
     console.log('[Profile Watcher Cloud] Result:', result);
+
+    if (repo && typeof repo.close === 'function') {
+      await repo.close().catch(() => undefined);
+    }
 
     client.destroy();
     process.exit(0);
